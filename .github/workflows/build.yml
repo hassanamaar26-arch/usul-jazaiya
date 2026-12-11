@@ -7,6 +7,7 @@ on:
 
 permissions:
   contents: write
+  issues: write
   pages: write
   id-token: write
 
@@ -69,8 +70,18 @@ jobs:
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
-          gradle -p android assembleRelease --no-daemon
+          set -o pipefail
+          gradle -p android assembleRelease --no-daemon --stacktrace 2>&1 | tee build.log
           cp android/app/build/outputs/apk/release/app-release.apk usul-jazaiya.apk
+
+      - name: Report build failure as an issue
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          touch build.log
+          { echo "Run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"; echo; echo '```'; grep -E "FAILURE|error:|Error|What went wrong|wrong:" -A6 build.log | head -80; echo; tail -60 build.log; echo '```'; } > report.md
+          gh issue create --title "Build failed (run ${GITHUB_RUN_NUMBER})" --body-file report.md
 
       - name: Publish release
         uses: softprops/action-gh-release@v2
