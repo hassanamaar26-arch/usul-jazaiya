@@ -138,7 +138,7 @@ let RUN = null; // active quiz
 window.addEventListener('hashchange', route);
 function route() {
   closeSheet();
-  const [r, a] = (location.hash.slice(1) || 'home').split('/');
+  const [r, a] = (location.hash.slice(1) || 'home').split('-');
   if (r !== 'run' && RUN && RUN.timer) { clearInterval(RUN.timer); }
   window.scrollTo(0, 0);
   immersive(r === 'lesson' || r === 'run');
@@ -152,7 +152,7 @@ function route() {
 }
 window.appBack = function () {
   if (closeSheet()) return true;
-  const r = (location.hash.slice(1) || 'home').split('/')[0];
+  const r = (location.hash.slice(1) || 'home').split('-')[0];
   if (r === 'home') return false;
   if (r === 'run') { location.hash = 'quiz'; return true; }
   history.length > 1 ? history.back() : (location.hash = 'home');
@@ -180,7 +180,7 @@ function viewHome() {
         <div class="hstat"><b>${AR(mastered())}</b><span>سؤال متقَن</span></div>
       </div>
     </div>
-    <a class="cont press" href="#lesson/${last.n}"><div class="n">${AR(last.n)}</div><div class="t"><small>${S.last ? 'أكمل من حيث توقفت' : 'ابدأ رحلتك'}</small><div>${esc(shortName(last))}</div></div>${I('fwd')}</a>
+    <a class="cont press" href="#lesson-${last.n}"><div class="n">${AR(last.n)}</div><div class="t"><small>${S.last ? 'أكمل من حيث توقفت' : 'ابدأ رحلتك'}</small><div>${esc(shortName(last))}</div></div>${I('fwd')}</a>
   </div>
   <div class="sec-h"><h2>تدرّب الآن</h2></div>
   <div class="tiles">
@@ -223,7 +223,7 @@ function viewLessons() {
       if (l.fasl && l.fasl !== fasl) { fasl = l.fasl; f = `<div class="fasl">${esc(fasl)}</div>`; }
       const best = S.best[l.n];
       const qn = qOf(l.n).length;
-      return f + `<a class="ln press ${S.read[l.n] ? 'read' : ''} ${l.n === cur ? 'cur' : ''}" href="#lesson/${l.n}"><div class="dot">${S.read[l.n] ? I('check') : AR(l.n)}</div><div class="lt"><div>${esc(shortName(l))}</div><small>${AR(l.mins)} دقيقة قراءة · ${AR(qn)} سؤالاً</small></div>${best != null ? `<span class="chip ${best >= 80 ? 'c-ok' : best >= 50 ? 'c-amb' : 'c-bad'}">${AR(best)}%</span>` : ''}</a>`;
+      return f + `<a class="ln press ${S.read[l.n] ? 'read' : ''} ${l.n === cur ? 'cur' : ''}" href="#lesson-${l.n}"><div class="dot">${S.read[l.n] ? I('check') : AR(l.n)}</div><div class="lt"><div>${esc(shortName(l))}</div><small>${AR(l.mins)} دقيقة قراءة · ${AR(qn)} سؤالاً</small></div>${best != null ? `<span class="chip ${best >= 80 ? 'c-ok' : best >= 50 ? 'c-amb' : 'c-bad'}">${AR(best)}%</span>` : ''}</a>`;
     }).join('');
     const lbl = b.name === 'مقدمة عامة' ? 'مدخل' : 'الباب<br>' + (ORD[b.name] || '');
     return `<div class="bab ${b.key === openBab ? 'open' : ''}"><button class="bab-h"><div class="bab-n">${lbl}</div><div class="bab-t"><b>${esc(b.title)}</b><small>الدروس ${AR(b.ls[0].n)}–${AR(b.ls[b.ls.length - 1].n)} · ${AR(babPct(b))}% مكتمل</small></div>${I('chev', 'chev')}</button><div class="bar"><i style="width:${babPct(b)}%"></i></div><div class="bab-l">${items}</div></div>`;
@@ -243,7 +243,7 @@ function viewLessons() {
     sr.innerHTML = out.length ? `<div class="sub" style="color:var(--mute);font-size:12.5px;margin:0 4px">${AR(out.length)} نتيجة</div>` + out.slice(0, 60).map(o => {
       const s = Math.max(0, o.i - 50), snip = esc(o.txt.slice(s, o.i)) + '<mark>' + esc(o.txt.slice(o.i, o.j)) + '</mark>' + esc(o.txt.slice(o.j, o.j + 70));
       const l = L[o.n - 1];
-      return `<a class="sr press" href="#lesson/${o.n}" data-find="${esc(v)}"><div class="h">الدرس ${AR(o.n)} · ${esc(shortName(l))}</div><div class="x">…${snip}…</div></a>`;
+      return `<a class="sr press" href="#lesson-${o.n}" data-find="${esc(v)}"><div class="h">الدرس ${AR(o.n)} · ${esc(shortName(l))}</div><div class="x">…${snip}…</div></a>`;
     }).join('') : '<div class="empty">لا نتائج. جرّب كلمة أخرى أو رقم مادة مثل «م 109».</div>';
     $$('[data-find]', sr).forEach(a => a.onclick = () => { FIND = a.dataset.find; });
   }
@@ -265,7 +265,7 @@ function viewLesson(n) {
   <article class="prose" id="pr">${l.html}</article>
   <div class="rend">
     <button class="btn gold press" id="done">${S.read[n] ? I('check') + ' مقروء · اختبر نفسك (' + AR(qn) + ')' : I('check') + ' أنهيت الدرس، اختبرني'}</button>
-    <div class="pn">${prev ? `<a href="#lesson/${prev.n}" class="press">السابق<b>${esc(shortName(prev))}</b></a>` : '<span></span>'}${next ? `<a href="#lesson/${next.n}" class="nx press">التالي<b>${esc(shortName(next))}</b></a>` : ''}</div>
+    <div class="pn">${prev ? `<a href="#lesson-${prev.n}" class="press">السابق<b>${esc(shortName(prev))}</b></a>` : '<span></span>'}${next ? `<a href="#lesson-${next.n}" class="nx press">التالي<b>${esc(shortName(next))}</b></a>` : ''}</div>
     <div class="credit">إعداد: <b>محمد الزمو</b></div>
   </div></div>`;
   $('#bk').onclick = () => (location.hash = 'lessons');
@@ -286,7 +286,7 @@ function viewLesson(n) {
     S.scroll[n] = Math.round(p * 1000) / 1000;
     if (p > 0.96 && !S.read[n]) { S.read[n] = 1; toast('أحسنت! أنهيت الدرس ' + AR(n)); }
   };
-  let st; window.onscroll = () => { if (location.hash.indexOf('#lesson/') !== 0) return; onScroll(); clearTimeout(st); st = setTimeout(save, 400); };
+  let st; window.onscroll = () => { if (location.hash.indexOf('#lesson-') !== 0) return; onScroll(); clearTimeout(st); st = setTimeout(save, 400); };
   // restore position or find
   setTimeout(() => {
     if (FIND) { highlight($('#pr'), FIND); FIND = null; }
@@ -383,7 +383,7 @@ function viewRun() {
     $$('.opt').forEach(b => { const o = +b.dataset.o; b.disabled = true; if (o === 0) b.classList.add('ok'); else if (o === pick) b.classList.add('bad'); else b.classList.add('dim'); });
     const ok = pick === 0;
     if (!R.speed) {
-      $('#ex').innerHTML = `<div class="exp ${ok ? 'ok' : 'bad'}"><b>${ok ? pick0() : 'الإجابة الصحيحة: ' + esc(q.o[0])}</b>${esc(q.e)}<br><a href="#lesson/${q.l}">${I('book')} راجع الدرس ${AR(q.l)}</a></div>`;
+      $('#ex').innerHTML = `<div class="exp ${ok ? 'ok' : 'bad'}"><b>${ok ? pick0() : 'الإجابة الصحيحة: ' + esc(q.o[0])}</b>${esc(q.e)}<br><a href="#lesson-${q.l}">${I('book')} راجع الدرس ${AR(q.l)}</a></div>`;
       $('#nx').classList.remove('hide');
       $('.qbar i').style.width = (100 * (R.i + 1) / R.ids.length) + '%';
       setTimeout(() => $('#nx').scrollIntoView({ behavior: 'smooth', block: 'end' }), 80);
@@ -417,8 +417,8 @@ function viewResult() {
   <div class="rgrid"><div><b style="color:var(--ok)">${AR(ok)}</b><span>صحيحة</span></div><div><b style="color:var(--bad)">${AR(done.length - ok)}</b><span>خاطئة</span></div><div><b>${AR(Math.floor(secs / 60))}:${AR(String(secs % 60).padStart(2, '0'))}</b><span>الوقت</span></div></div>
   <div style="display:flex;flex-direction:column;gap:10px">
     ${wrong.length ? `<button class="btn gold press" id="rw">${I('loop')} أعد الأسئلة الخاطئة (${AR(wrong.length)})</button>` : ''}
-    ${R.lesson ? `<a class="btn soft press" href="#lesson/${R.lesson}">${I('book')} العودة إلى الدرس</a>` : ''}
-    ${R.lesson && L[R.lesson] ? `<a class="btn soft press" href="#lesson/${R.lesson + 1}">الدرس التالي ${I('fwd')}</a>` : ''}
+    ${R.lesson ? `<a class="btn soft press" href="#lesson-${R.lesson}">${I('book')} العودة إلى الدرس</a>` : ''}
+    ${R.lesson && L[R.lesson] ? `<a class="btn soft press" href="#lesson-${R.lesson + 1}">الدرس التالي ${I('fwd')}</a>` : ''}
     <a class="btn ghost press" href="#quiz">كل الاختبارات</a>
   </div>
   ${wrong.length ? `<div class="sec-h"><h2>مراجعة الأخطاء</h2></div><div class="wrongs">${wrong.map(a => { const q = byId[a.id]; return `<div class="wr"><div class="q">${esc(q.q)}</div>${a.pick != null ? `<div class="y">✗ ${esc(q.o[a.pick])}</div>` : ''}<div class="a">✓ ${esc(q.o[0])}</div><div class="e">${esc(q.e)}</div></div>`; }).join('')}</div>` : ''}
@@ -473,15 +473,15 @@ function viewCards(filter) {
   ${c ? `<div class="fcinfo"><span>البطاقة ${AR(DECK.i + 1)} من ${AR(DECK.list.length)}</span><span>✓ ${AR(DECK.y)} · ↻ ${AR(DECK.k)}</span></div>
   <div class="fc-wrap"><div class="fc" id="fc">
     <div class="face front"><span class="k ${c.k === 'trap' ? 'c-bad' : 'c-pur'}">${c.k === 'trap' ? '⚠️ فخ امتحاني' : '🧠 طريقة حفظ'}</span>
-      <p style="margin-bottom:6px">${c.k === 'trap' ? 'ما الفخ الذي يقع فيه الطلاب في:' : 'ما طريقة حفظ:'}</p><h3>${esc(c.h)}</h3><p>الدرس ${AR(c.l)} · ${esc(shortName(L[c.l - 1]).slice(0, 60))}</p>
+      <p style="margin-bottom:6px">${c.k === 'trap' ? 'ما الفخ الذي يقع فيه الطلاب في:' : 'ما طريقة حفظ:'}</p><h3>${esc(c.h)}</h3><p>الدرس ${AR(c.l)} · ${esc(clip(shortName(L[c.l - 1]), 64))}</p>
       <div style="margin-top:22px;opacity:.7">${I('loop')}</div></div>
     <div class="face back"><div class="lab">${c.k === 'trap' ? '⚠️ الفخ' : '🧠 للحفظ'} · ${esc(c.h)}</div><div class="bt">${esc(c.t)}</div></div>
   </div></div>
   <div class="fcbtns"><button class="btn no press" id="no">${I('loop')} أعدها لي</button><button class="btn yes press" id="yes">${I('check')} عرفتها</button></div>
-  <a class="btn ghost press" style="margin-top:8px" href="#lesson/${c.l}">${I('book')} افتح الدرس ${AR(c.l)}</a>`
+  <a class="btn ghost press" style="margin-top:8px" href="#lesson-${c.l}">${I('book')} افتح الدرس ${AR(c.l)}</a>`
     : `<div class="card empty" style="padding:40px 16px"><div style="font-size:40px">🎉</div><b class="cairo" style="font-size:18px;color:var(--tx)">أنهيت هذه المجموعة</b><br>${f === 'due' ? 'لا بطاقات مستحقة الآن. عد لاحقاً أو اختر مجموعة أخرى.' : 'أحسنت!'}<br><button class="btn soft press" id="again" style="margin:16px auto 0">ابدأ من جديد</button></div>`}
   </div>`;
-  $$('[data-f]').forEach(b => b.onclick = () => { DECK = null; location.hash = 'cards/' + b.dataset.f; });
+  $$('[data-f]').forEach(b => b.onclick = () => { DECK = null; location.hash = 'cards-' + b.dataset.f; });
   const fc = $('#fc');
   if (fc) {
     fc.onclick = () => fc.classList.toggle('flip');
@@ -496,7 +496,7 @@ function viewCards(filter) {
     let x0 = null; fc.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; }, { passive: true });
     fc.addEventListener('touchend', e => { if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 80 && fc.classList.contains('flip')) grade(dx < 0); }, { passive: true });
   }
-  const ag = $('#again'); if (ag) ag.onclick = () => { DECK = null; if (f === 'due') { location.hash = 'cards/trap'; } else viewCards(f); };
+  const ag = $('#again'); if (ag) ag.onclick = () => { DECK = null; if (f === 'due') { location.hash = 'cards-trap'; } else viewCards(f); };
 }
 
 /* ---------- confetti ---------- */
