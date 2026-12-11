@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1A2A4F"/>
+      <stop offset=".55" stop-color="#0F1A33"/>
+      <stop offset="1" stop-color="#070D1C"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#F7DC94"/>
+      <stop offset=".5" stop-color="#E2B857"/>
+      <stop offset="1" stop-color="#B8862B"/>
+    </linearGradient>
+    <radialGradient id="glow" cx=".5" cy=".38" r=".55">
+      <stop offset="0" stop-color="#E2B857" stop-opacity=".28"/>
+      <stop offset="1" stop-color="#E2B857" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <rect width="512" height="512" rx="112" fill="url(#glow)"/>
+  <g fill="none" stroke="url(#gold)" stroke-linecap="round" stroke-linejoin="round">
+    <!-- pillar -->
+    <path d="M256 112 V352" stroke-width="18"/>
+    <circle cx="256" cy="104" r="16" fill="url(#gold)" stroke="none"/>
+    <!-- beam -->
+    <path d="M132 160 Q256 132 380 160" stroke-width="16"/>
+    <!-- strings -->
+    <path d="M140 164 L100 266 M140 164 L180 266" stroke-width="7"/>
+    <path d="M372 164 L332 266 M372 164 L412 266" stroke-width="7"/>
+  </g>
+  <!-- pans -->
+  <path d="M88 266 H192 A52 40 0 0 1 88 266 Z" fill="url(#gold)"/>
+  <path d="M320 266 H424 A52 40 0 0 1 320 266 Z" fill="url(#gold)"/>
+  <!-- open book base -->
+  <path d="M256 360 C216 340 168 338 128 350 V404 C168 392 216 394 256 414 C296 394 344 392 384 404 V350 C344 338 296 340 256 360 Z" fill="url(#gold)"/>
+  <path d="M256 362 V412" stroke="#0F1A33" stroke-width="6" stroke-linecap="round"/>
+</svg>
